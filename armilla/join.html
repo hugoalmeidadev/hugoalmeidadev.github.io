@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Join an Armilla group</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
+    main { width: min(100% - 3rem, 27rem); display: grid; gap: 1rem; }
+    h1, p { margin: 0; }
+    label { display: grid; gap: .375rem; }
+    input, button, .open { font: inherit; padding: .625rem; border-radius: .625rem; }
+    input { width: 100%; box-sizing: border-box; }
+    .open { color: white; background: #14665e; text-align: center; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Join an Armilla group</h1>
+    <p id="status" role="status">This invitation is unavailable.</p>
+    <a class="open" id="open" hidden>Open Armilla</a>
+    <label id="code-field" hidden>Invite code <input id="code" readonly></label>
+    <button id="copy" type="button" hidden>Copy code</button>
+    <a href="https://play.google.com/store/apps/details?id=app.armilla.armilla">Get Armilla on Google Play</a>
+  </main>
+  <script>
+    const code = window.location.hash.slice(1).toLowerCase();
+    const status = document.getElementById('status');
+    if (/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.[0-9a-f]{32}$/.test(code)) {
+      const field = document.getElementById('code-field');
+      const input = document.getElementById('code');
+      const copy = document.getElementById('copy');
+      const open = document.getElementById('open');
+      const app = 'app.armilla.armilla';
+      status.textContent = 'Open Armilla or paste the code into Groups → Join group.';
+      input.value = code;
+      field.hidden = false;
+      copy.hidden = false;
+      open.hidden = false;
+      open.href = 'intent://open/group-invite/' + code +
+        '#Intent;scheme=' + app + ';package=' + app + ';end';
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          status.textContent = 'Invite code copied.';
+        } catch {
+          input.select();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
+
